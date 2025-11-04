@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Flipclock</title>
+<meta http-equiv="refresh" content="240"> <!-- Auto-Refresh alle 4 Minuten -->
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #000;
+    font-family: 'Helvetica Neue', sans-serif;
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  .flipclock {
+    display: flex;
+    font-size: 20vw;
+    color: #fff;
+  }
+
+  .digit {
+    position: relative;
+    width: 1.2em;
+    height: 1.5em;
+    margin: 0 0.05em;
+    perspective: 1000px;
+  }
+
+  .digit span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    line-height: 1.5em;
+    text-align: center;
+    background: #111;
+    border-radius: 6px;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,0.3);
+    backface-visibility: hidden;
+    transform-origin: top;
+    transition: transform 0.4s ease-in-out;
+  }
+
+  .digit.flip span {
+    transform: rotateX(-180deg);
+  }
+
+  .colon {
+    margin: 0 0.05em;
+    line-height: 1.5em;
+    color: #fff;
+  }
+
+  #fullscreenBtn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #444;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<div class="flipclock">
+  <div class="digit"><span id="hourTens">0</span></div>
+  <div class="digit"><span id="hourOnes">0</span></div>
+  <div class="colon">:</div>
+  <div class="digit"><span id="minTens">0</span></div>
+  <div class="digit"><span id="minOnes">0</span></div>
+</div>
+
+<button id="fullscreenBtn">Vollbild</button>
+
+<script>
+const digits = {
+  hourTens: document.getElementById('hourTens'),
+  hourOnes: document.getElementById('hourOnes'),
+  minTens: document.getElementById('minTens'),
+  minOnes: document.getElementById('minOnes')
+};
+
+function flipDigit(digit, value) {
+  if (digit.textContent != value) {
+    digit.parentElement.classList.add('flip');
+    setTimeout(() => {
+      digit.textContent = value;
+      digit.parentElement.classList.remove('flip');
+    }, 200);
+  }
+}
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+
+  flipDigit(digits.hourTens, h[0]);
+  flipDigit(digits.hourOnes, h[1]);
+  flipDigit(digits.minTens, m[0]);
+  flipDigit(digits.minOnes, m[1]);
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// Vollbildbutton
+const btn = document.getElementById('fullscreenBtn');
+btn.addEventListener('click', () => {
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen();
+  } else if (document.documentElement.webkitRequestFullscreen) {
+    document.documentElement.webkitRequestFullscreen();
+  } else if (document.documentElement.msRequestFullscreen) {
+    document.documentElement.msRequestFullscreen();
+  }
+  btn.style.display = 'none';
+});
+</script>
+
+</body>
+</html>
